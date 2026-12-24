@@ -1,29 +1,27 @@
 <?php
 /**
- * Exercice 16 : Page principale (Mini-App)
- * Récupère toutes les personnes depuis la base de données MySQL db_persons
- * et les affiche dans un tableau HTML avec le total des lignes et des points.
+ * [Slides 5, 104-106] Mini-application de gestion des personnes avec persistance des données (CRUD)
+ * [Slides 73-74, 88] À chaque actualisation, le serveur lit la BD MySQL et génère un tableau HTML dynamique.
  */
 
-// Paramètres de connexion au serveur SGBD MySQL
-$host = 'localhost';
-$port = 3306;
+// [Slides 80-81] Paramètres de connexion au serveur SGBD MySQL
+$host = 'localhost';    // [Slide 58] Serveur local
+$port = 3306;           // [Slide 64] Port par défaut de MySQL
 $dbname = 'db_persons';
 $user = 'root';
-$password = ''; // Reste vide
+$password = '';
 
-// Initialisation des compteurs
 $numero = 1;
 $total = 0;
 $persons = [];
 
 try {
-    // Connexion à la base de données avec PDO
+    // [Slides 77, 80, 82] Connexion au SGBD via le DSN et le connecteur PDO
     $dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
     $pdo = new PDO($dsn, $user, $password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    // Requête pour récupérer toutes les personnes
+    // [Slides 46, 83-84] Requête de lecture (SELECT) et récupération en tableau associatif
     $sql = "SELECT id, lastname, firstname, points FROM person";
     $stmt = $pdo->query($sql);
     $persons = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -37,13 +35,13 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Utilisation de ton fichier CSS (pense à le renommer style.css si le prof l'exige) -->
     <link rel="stylesheet" href="style1.css">
     <title>Gestion des personnes</title>
 </head>
 <body>
 
 <div id="table_container">
+    <!-- [Slides 74, 85-86] Tableau HTML généré dynamiquement à partir des lignes (tuples) de la BD -->
     <table>
         <thead>
             <tr>
@@ -55,7 +53,7 @@ try {
         </thead>
         <tbody>
             <?php
-            // Boucle pour afficher chaque personne récupérée de MySQL
+            // [Slides 84-86] Parcours des résultats pour créer une balise <tr> par enregistrement
             foreach ($persons as $infos) {
                 echo '<tr class="row">';
                 echo '<td class="col_number">' . htmlspecialchars($infos["id"]) . '</td>';
@@ -64,29 +62,27 @@ try {
                 echo '<td class="col_number">' . htmlspecialchars($infos["points"]) . '</td>';
                 echo '</tr>';
 
-                // Calcul cumulatif du total des points
                 $total += (float)$infos["points"];
             }
 
-            // Nombre total de lignes récupérées
             $ligne = count($persons);
             ?>
         </tbody>
     </table>
 
-    <!-- Résumé : nombre de lignes et total des points -->
+    <!-- Résumé dynamique du nombre de lignes et du total des points -->
     <div id="container_summary">
         <p id="p1"><?php echo $ligne . " ligne(s)"; ?></p>
         <p id="p2"></p>
         <p id="p3"><?php echo "Total point(s) = " . $total; ?></p>
     </div>
 
-    <!-- Boutons d'action de la Mini-App -->
+    <!-- [Slides 104-106] Boutons d'accès aux différentes opérations CRUD -->
     <div class="but-cont">
         <a href="dataJson.php"><button type="button" class="console">Console Tableau</button></a>
-        <a href="formDelete.php"><button type="button" class="supp">Supprimer</button></a>
-        <a href="formUpdate.php"><button type="button" class="modif">Modifier</button></a>
-        <a href="formAdd.php"><button type="button" class="aj">Ajouter</button></a>
+        <a href="formDelete.php"><button type="button" class="supp">Supprimer</button></a> <!-- DELETE -->
+        <a href="formUpdate.php"><button type="button" class="modif">Modifier</button></a> <!-- UPDATE -->
+        <a href="formAdd.php"><button type="button" class="aj">Ajouter</button></a>       <!-- CREATE -->
     </div>
 </div>
 
